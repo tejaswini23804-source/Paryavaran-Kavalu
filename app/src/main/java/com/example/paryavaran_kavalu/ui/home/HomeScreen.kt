@@ -33,9 +33,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
 import com.example.paryavaran_kavalu.navigation.Screen
 import com.example.paryavaran_kavalu.ui.common.BottomNavigationBar
 import com.example.paryavaran_kavalu.viewmodel.HomeViewModel
+import com.example.paryavaran_kavalu.ui.theme.ForestGradientStart
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,9 +52,9 @@ fun HomeScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text("Paryavaran-Kavalu") },
+                title = { Text("Paryavaran-Kavalu", fontWeight = FontWeight.Bold) },
                 colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF0E5329),
+                    containerColor = ForestGradientStart,
                     titleContentColor = Color.White
                 )
             )
@@ -70,8 +72,9 @@ fun HomeScreen(
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onReportClick,
-                icon = { androidx.compose.material3.Icon(Icons.Default.AddCircle, contentDescription = null) },
-                text = { Text("Report Waste") }
+                icon = { androidx.compose.material3.Icon(Icons.Default.AddCircle, contentDescription = null, tint = Color.White) },
+                text = { Text("Report Waste", color = Color.White, fontWeight = FontWeight.SemiBold) },
+                containerColor = Color(0xFF0F522D)
             )
         }
     ) { contentPadding ->
@@ -79,46 +82,69 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
-                    Brush.verticalGradient(listOf(Color(0xFFE8F6E6), Color(0xFFF7FCF8)))
+                    Brush.verticalGradient(listOf(Color(0xFFF1F8F1), Color(0xFFE3EFE4)))
                 )
+                .padding(contentPadding)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(20.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                Text(
-                    text = "Hello ${uiState.profile?.name.orEmpty()}",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = Color(0xFF0F522D)
-                )
-                Text(
-                    text = "Eco Karma Points: ${uiState.profile?.ecoPoints ?: 0}",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = Color(0xFF4B6A4A)
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                // Greeting Header
+                Column {
+                    Text(
+                        text = "Hello, ${uiState.profile?.name ?: "Eco Warrior"}!",
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Color(0xFF093028)
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Eco Karma Points: ${uiState.profile?.ecoPoints ?: 0}",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = Color(0xFF237A57),
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+
+                // Stats Grid
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
                     StatCard("Reports", uiState.reportsSubmitted.toString(), Modifier.weight(1f))
                     StatCard("Pending", uiState.pendingReports.toString(), Modifier.weight(1f))
                     StatCard("Cleaned", uiState.cleanedReports.toString(), Modifier.weight(1f))
                 }
+
                 Text(
                     text = "Recent Reports",
                     style = MaterialTheme.typography.titleLarge,
-                    color = Color(0xFF214C32)
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF093028),
+                    modifier = Modifier.padding(top = 8.dp)
                 )
+
                 if (uiState.recentReports.isEmpty()) {
-                    Text("No reports yet. Start by reporting a blackspot.", color = Color.Gray)
+                    Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
+                        Text("No reports yet. Start by reporting a blackspot.", color = Color(0xFF4A634E))
+                    }
                 } else {
                     uiState.recentReports.take(3).forEach { report ->
                         ReportSummaryCard(report.description, report.wasteType, report.status)
                     }
                 }
+                
                 Spacer(modifier = Modifier.height(80.dp))
-                if (uiState.isLoading) {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
-                }
+            }
+            
+            if (uiState.isLoading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center),
+                    color = Color(0xFF0F522D)
+                )
             }
         }
     }
@@ -128,7 +154,9 @@ fun HomeScreen(
 private fun StatCard(label: String, value: String, modifier: Modifier = Modifier) {
     Card(
         shape = RoundedCornerShape(20.dp),
-        modifier = modifier
+        modifier = modifier,
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(
             modifier = Modifier
@@ -136,9 +164,9 @@ private fun StatCard(label: String, value: String, modifier: Modifier = Modifier
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(label, style = MaterialTheme.typography.bodyLarge, color = Color(0xFF6E8D73))
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(value, style = MaterialTheme.typography.headlineSmall, color = Color(0xFF0F522D))
+            Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color(0xFF093028))
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(label, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF4A634E))
         }
     }
 }
@@ -146,15 +174,43 @@ private fun StatCard(label: String, value: String, modifier: Modifier = Modifier
 @Composable
 private fun ReportSummaryCard(description: String, wasteType: String, status: String) {
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(description, style = MaterialTheme.typography.bodyLarge, color = Color(0xFF1A3D2C))
-            Spacer(modifier = Modifier.height(8.dp))
-            Text("Type: $wasteType", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF4E6A54))
-            Text("Status: $status", style = MaterialTheme.typography.bodySmall, color = if (status == "Cleaned") Color(0xFF2E7D32) else Color(0xFFB00020))
+        Row(
+            modifier = Modifier.padding(16.dp).fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = description, 
+                    style = MaterialTheme.typography.titleMedium, 
+                    fontWeight = FontWeight.SemiBold, 
+                    color = Color(0xFF093028),
+                    maxLines = 1
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text("Type: $wasteType", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF4A634E))
+            }
+            
+            Box(
+                modifier = Modifier
+                    .background(
+                        color = if (status == "Cleaned") Color(0xFFE8F5E9) else Color(0xFFFFEBEE),
+                        shape = RoundedCornerShape(8.dp)
+                    )
+                    .padding(horizontal = 12.dp, vertical = 6.dp)
+            ) {
+                Text(
+                    text = status,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = if (status == "Cleaned") Color(0xFF2E7D32) else Color(0xFFC62828)
+                )
+            }
         }
     }
 }

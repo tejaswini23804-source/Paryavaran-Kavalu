@@ -50,6 +50,10 @@ import org.osmdroid.tileprovider.tilesource.TileSourceFactory
 import org.osmdroid.util.GeoPoint
 import org.osmdroid.views.MapView
 import org.osmdroid.views.overlay.Marker
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.shape.CircleShape
+import com.example.paryavaran_kavalu.ui.components.GlassmorphicSurface
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -65,20 +69,6 @@ fun MapScreen(
     Configuration.getInstance().userAgentValue = context.packageName
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("Cleanliness Map") },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
-                    }
-                },
-                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF0F4E2C),
-                    titleContentColor = Color.White
-                )
-            )
-        },
         bottomBar = {
             BottomNavigationBar(currentRoute = Screen.Map.route) { route ->
                 onNavigate(route)
@@ -88,7 +78,6 @@ fun MapScreen(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(Brush.verticalGradient(listOf(Color(0xFFEAF8EE), Color(0xFFF4FBF5))))
                 .padding(padding)
         ) {
             AndroidView(factory = { ctx ->
@@ -115,36 +104,87 @@ fun MapScreen(
                     mapView.overlays.add(marker)
                 }
                 mapView.invalidate()
-            })
+            }, modifier = Modifier.fillMaxSize())
+            
+            // Floating Glassmorphic Header
+            GlassmorphicSurface(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp)
+                    .align(Alignment.TopCenter),
+                backgroundColor = Color(0xCC093028),
+                shape = RoundedCornerShape(24.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    IconButton(onClick = onBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = Color.White)
+                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Cleanliness Map", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color.White)
+                }
+            }
 
             selectedReport?.let { report ->
-                androidx.compose.material3.Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                        .align(Alignment.BottomCenter),
-                    shape = RoundedCornerShape(20.dp),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 10.dp)
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(report.wasteType, style = MaterialTheme.typography.titleLarge)
-                            IconButton(onClick = { mapViewModel.clearSelection() }) {
-                                Icon(Icons.Default.Close, contentDescription = "Close")
+                Box(modifier = Modifier.fillMaxSize().background(Color(0x33000000))) {
+                    GlassmorphicSurface(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                            .align(Alignment.BottomCenter),
+                        backgroundColor = Color(0xF2FFFFFF),
+                        shape = RoundedCornerShape(32.dp)
+                    ) {
+                        Column(modifier = Modifier.padding(24.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column {
+                                    Text(report.wasteType, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = Color(0xFF093028))
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(if (report.status == "Cleaned") "Status: Cleaned" else "Status: Pending", 
+                                        style = MaterialTheme.typography.labelLarge, 
+                                        fontWeight = FontWeight.Bold,
+                                        color = if (report.status == "Cleaned") Color(0xFF2E7D32) else Color(0xFFC62828)
+                                    )
+                                }
+                                IconButton(onClick = { mapViewModel.clearSelection() }, modifier = Modifier.background(Color(0xFFE3EFE4), CircleShape)) {
+                                    Icon(Icons.Default.Close, contentDescription = "Close", tint = Color(0xFF093028))
+                                }
                             }
-                        }
-                        Text(report.description, style = MaterialTheme.typography.bodyLarge)
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Text("Location: ${report.latitude}, ${report.longitude}", style = MaterialTheme.typography.bodySmall)
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Button(onClick = { mapViewModel.markReportCleaned() }) {
-                            Icon(Icons.Default.CheckCircle, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(if (report.status == "Cleaned") "Already Cleaned" else "Mark As Cleaned")
+                            Spacer(modifier = Modifier.height(16.dp))
+                            Text(report.description, style = MaterialTheme.typography.bodyLarge, color = Color(0xFF4A634E))
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text("Location: ${report.latitude}, ${report.longitude}", style = MaterialTheme.typography.bodySmall, color = Color(0xFF707972))
+                            Spacer(modifier = Modifier.height(24.dp))
+                            
+                            if (report.status != "Cleaned") {
+                                Button(
+                                    onClick = { mapViewModel.markReportCleaned() },
+                                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                                    shape = RoundedCornerShape(16.dp),
+                                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Color(0xFF0F522D))
+                                ) {
+                                    Icon(Icons.Default.CheckCircle, contentDescription = null, tint = Color.White)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("Mark As Cleaned", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                                }
+                            } else {
+                                Button(
+                                    onClick = { },
+                                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                                    shape = RoundedCornerShape(16.dp),
+                                    enabled = false
+                                ) {
+                                    Icon(Icons.Default.CheckCircle, contentDescription = null)
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Text("Already Cleaned", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
                         }
                     }
                 }

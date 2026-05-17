@@ -16,14 +16,12 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,9 +33,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.paryavaran_kavalu.ui.components.GlassmorphicSurface
+import com.example.paryavaran_kavalu.ui.theme.ForestGradientEnd
+import com.example.paryavaran_kavalu.ui.theme.ForestGradientStart
 import com.example.paryavaran_kavalu.viewmodel.AuthUiState
 import com.example.paryavaran_kavalu.viewmodel.AuthViewModel
 
@@ -65,33 +67,34 @@ fun LoginScreen(
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFF114B29), Color(0xFF3A8B59), Color(0xFFB7E4C7))
+                    listOf(ForestGradientStart, ForestGradientEnd)
                 )
             ),
-        contentAlignment = Alignment.TopCenter
+        contentAlignment = Alignment.Center
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(24.dp),
+                .padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
             Text(
                 text = "Welcome Back",
                 style = MaterialTheme.typography.headlineLarge,
+                fontWeight = FontWeight.Bold,
                 color = Color.White
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = "Report illegal dumping spots and build eco karma.",
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color(0xCCFFFFFF)
+                color = Color(0xCCFFFFFF),
+                lineHeight = 24.sp
             )
-            Spacer(modifier = Modifier.height(32.dp))
-            Surface(
-                shape = RoundedCornerShape(24.dp),
-                tonalElevation = 24.dp,
+            Spacer(modifier = Modifier.height(40.dp))
+            
+            GlassmorphicSurface(
                 modifier = Modifier
                     .fillMaxWidth()
                     .animateContentSize()
@@ -100,37 +103,57 @@ fun LoginScreen(
                     OutlinedTextField(
                         value = email,
                         onValueChange = { email = it },
-                        label = { Text("Email") },
-                        leadingIcon = { Icon(Icons.Default.Email, contentDescription = null) },
-                        modifier = Modifier.fillMaxWidth()
+                        label = { Text("Email", color = Color(0xDDFFFFFF)) },
+                        leadingIcon = { Icon(Icons.Default.Email, contentDescription = null, tint = Color.White) },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.White,
+                            focusedBorderColor = Color(0xFF9FF8BC),
+                            unfocusedBorderColor = Color(0x4DFFFFFF),
+                            cursorColor = Color(0xFF9FF8BC)
+                        ),
+                        shape = RoundedCornerShape(12.dp)
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Password") },
+                        label = { Text("Password", color = Color(0xDDFFFFFF)) },
                         visualTransformation = PasswordVisualTransformation(),
-                        leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null) },
-                        modifier = Modifier.fillMaxWidth()
+                        leadingIcon = { Icon(Icons.Default.Lock, contentDescription = null, tint = Color.White) },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = Color.White,
+                            unfocusedTextColor = Color.White,
+                            focusedBorderColor = Color(0xFF9FF8BC),
+                            unfocusedBorderColor = Color(0x4DFFFFFF),
+                            cursorColor = Color(0xFF9FF8BC)
+                        ),
+                        shape = RoundedCornerShape(12.dp)
                     )
-                    Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(28.dp))
                     Button(
                         onClick = { authViewModel.login(email, password) },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().height(56.dp),
+                        shape = RoundedCornerShape(16.dp)
                     ) {
-                        Text("Login")
+                        Text("Login", fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Spacer(modifier = Modifier.height(12.dp))
                     TextButton(onClick = onCreateAccount, modifier = Modifier.fillMaxWidth()) {
-                        Text("Create Account")
+                        Text("Create Account", color = Color(0xFF9FF8BC))
                     }
                     errorMessage?.let {
                         Spacer(modifier = Modifier.height(12.dp))
-                        Text(text = it, color = Color(0xFFFFD2D2))
+                        Text(text = it, color = Color(0xFFFFB4AB))
                     }
                     if (authState is AuthUiState.Loading) {
                         Spacer(modifier = Modifier.height(16.dp))
-                        CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
+                        CircularProgressIndicator(
+                            modifier = Modifier.align(Alignment.CenterHorizontally),
+                            color = Color(0xFF9FF8BC)
+                        )
                     }
                 }
             }

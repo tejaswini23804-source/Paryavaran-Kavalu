@@ -15,25 +15,36 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.EnergySavingsLeaf
 import androidx.compose.material.icons.filled.Logout
+import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.paryavaran_kavalu.navigation.Screen
 import com.example.paryavaran_kavalu.ui.common.BottomNavigationBar
+import com.example.paryavaran_kavalu.ui.theme.ForestGradientEnd
+import com.example.paryavaran_kavalu.ui.theme.ForestGradientStart
 import com.example.paryavaran_kavalu.viewmodel.ProfileUiState
 import com.example.paryavaran_kavalu.viewmodel.ProfileViewModel
 
@@ -46,7 +57,7 @@ fun ProfileScreen(
 ) {
     val profileState by profileViewModel.uiState.collectAsState()
 
-    androidx.compose.material3.Scaffold(
+    Scaffold(
         bottomBar = {
             BottomNavigationBar(currentRoute = Screen.Profile.route) { route ->
                 onNavigate(route)
@@ -54,84 +65,144 @@ fun ProfileScreen(
         },
         topBar = {
             TopAppBar(
-                title = { Text("Profile") },
-                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF0F4E2C),
+                title = { Text("Profile", fontWeight = FontWeight.Bold) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = ForestGradientStart,
                     titleContentColor = Color.White
                 )
             )
-        },
-        containerColor = Color(0xFFEBF6E9)
+        }
     ) { contentPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
-                    Brush.verticalGradient(listOf(Color(0xFFEBF6E9), Color(0xFFF8FCF8)))
+                    Brush.verticalGradient(listOf(Color(0xFFF1F8F1), Color(0xFFE3EFE4)))
                 )
                 .padding(contentPadding)
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
-            Surface(
-                shape = RoundedCornerShape(24.dp),
-                modifier = Modifier.fillMaxWidth(),
-                shadowElevation = 12.dp
+            // Background Header Curve
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(180.dp)
+                    .clip(RoundedCornerShape(bottomStart = 40.dp, bottomEnd = 40.dp))
+                    .background(
+                        Brush.verticalGradient(listOf(ForestGradientStart, ForestGradientEnd))
+                    )
+            )
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Column(modifier = Modifier.padding(22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
-                        modifier = Modifier
-                            .size(96.dp)
-                            .background(Color(0xFFCEE4D0), shape = CircleShape),
-                        contentAlignment = Alignment.Center
+                Spacer(modifier = Modifier.height(60.dp))
+
+                Card(
+                    shape = RoundedCornerShape(24.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White)
+                ) {
+                    Column(
+                        modifier = Modifier.padding(24.dp).fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Text("A", style = MaterialTheme.typography.headlineLarge, color = Color(0xFF2A5F3D))
-                    }
-                    Spacer(modifier = Modifier.height(12.dp))
-                    when (profileState) {
-                        is ProfileUiState.Loading -> Text("Loading profile...", color = Color.Gray)
-                        is ProfileUiState.Error -> Text((profileState as ProfileUiState.Error).message, color = Color(0xFFB00020))
-                        is ProfileUiState.Ready -> {
-                            val profile = (profileState as ProfileUiState.Ready).profile
-                            Text(profile.name, style = MaterialTheme.typography.headlineMedium, color = Color(0xFF1B4E2E))
-                            Text(profile.email, color = Color(0xFF556D58))
+                        Box(
+                            modifier = Modifier
+                                .size(100.dp)
+                                .background(Color(0xFFE3EFE4), shape = CircleShape)
+                                .padding(12.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                Icons.Default.EnergySavingsLeaf,
+                                contentDescription = null,
+                                tint = Color(0xFF237A57),
+                                modifier = Modifier.size(56.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(16.dp))
+                        when (profileState) {
+                            is ProfileUiState.Loading -> Text("Loading profile...", color = Color.Gray)
+                            is ProfileUiState.Error -> Text((profileState as ProfileUiState.Error).message, color = Color(0xFFC62828))
+                            is ProfileUiState.Ready -> {
+                                val profile = (profileState as ProfileUiState.Ready).profile
+                                Text(
+                                    text = profile.name,
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF093028)
+                                )
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text(profile.email, color = Color(0xFF4A634E))
+                            }
                         }
                     }
                 }
-            }
-            when (profileState) {
-                is ProfileUiState.Ready -> {
-                    val profile = (profileState as ProfileUiState.Ready).profile
-                    val badge = (profileState as ProfileUiState.Ready).badge
-                    StatRow("Eco Points", profile.ecoPoints.toString())
-                    StatRow("Reports Count", profile.reportsCount.toString())
-                    StatRow("Badge", badge)
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                when (profileState) {
+                    is ProfileUiState.Ready -> {
+                        val profile = (profileState as ProfileUiState.Ready).profile
+                        val badge = (profileState as ProfileUiState.Ready).badge
+                        StatRow("Eco Points", profile.ecoPoints.toString(), Icons.Default.Eco, Color(0xFF2E7D32))
+                        Spacer(modifier = Modifier.height(12.dp))
+                        StatRow("Reports Submitted", profile.reportsCount.toString(), Icons.Default.EnergySavingsLeaf, Color(0xFF0F522D))
+                        Spacer(modifier = Modifier.height(12.dp))
+                        StatRow("Current Badge", badge, Icons.Default.WorkspacePremium, Color(0xFFF57F17))
+                    }
+                    else -> Unit
                 }
-                else -> Unit
-            }
-            Button(onClick = onLogout, modifier = Modifier.fillMaxWidth()) {
-                Icon(Icons.Default.Logout, contentDescription = null)
-                Spacer(modifier = Modifier.width(8.dp))
-                Text("Logout")
+
+                Spacer(modifier = Modifier.weight(1f))
+
+                Button(
+                    onClick = onLogout,
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    shape = RoundedCornerShape(16.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFC62828))
+                ) {
+                    Icon(Icons.Default.Logout, contentDescription = null, tint = Color.White)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Logout", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                }
+                
+                Spacer(modifier = Modifier.height(32.dp))
             }
         }
     }
 }
 
 @Composable
-private fun StatRow(label: String, value: String) {
+private fun StatRow(label: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector, iconTint: Color) {
     Card(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth(),
-        elevation = androidx.compose.material3.CardDefaults.cardElevation(defaultElevation = 6.dp)
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(16.dp).fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(label, style = MaterialTheme.typography.bodyLarge, color = Color(0xFF3A5A40))
-            Text(value, style = MaterialTheme.typography.titleMedium, color = Color(0xFF19401F))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(iconTint.copy(alpha = 0.1f), CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(icon, contentDescription = null, tint = iconTint)
+                }
+                Spacer(modifier = Modifier.width(16.dp))
+                Text(label, style = MaterialTheme.typography.titleMedium, color = Color(0xFF4A634E))
+            }
+            Text(value, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Color(0xFF093028))
         }
     }
 }

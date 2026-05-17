@@ -60,6 +60,11 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.example.paryavaran_kavalu.viewmodel.ReportUiState
 import com.example.paryavaran_kavalu.viewmodel.ReportViewModel
+import com.example.paryavaran_kavalu.ui.components.GlassmorphicSurface
+import com.example.paryavaran_kavalu.ui.theme.ForestGradientEnd
+import com.example.paryavaran_kavalu.ui.theme.ForestGradientStart
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 
@@ -112,100 +117,157 @@ fun ReportScreen(
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Brush.verticalGradient(listOf(Color(0xFFECF5EA), Color(0xFFFAFDF9))))
-    ) {
-        Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            Text(text = "Report Waste Blackspot", style = MaterialTheme.typography.headlineMedium, color = Color(0xFF103F27))
-            Surface(
-                shape = RoundedCornerShape(24.dp),
-                tonalElevation = 16.dp,
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    if (state.imageUri != null) {
-                        AsyncImage(
-                            model = state.imageUri,
-                            contentDescription = "Selected image",
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(240.dp)
-                                .clip(RoundedCornerShape(20.dp))
-                                .border(2.dp, Color(0xFF8DCB8A), RoundedCornerShape(20.dp))
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Brush.verticalGradient(listOf(ForestGradientStart, ForestGradientEnd)))
+        ) {
+            Column(modifier = Modifier.fillMaxSize().padding(20.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                
+                Spacer(modifier = Modifier.height(24.dp))
+                Text(text = "Report Waste Blackspot", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(text = "Help us clean up the environment by reporting illegal dumping sites.", style = MaterialTheme.typography.bodyMedium, color = Color(0xCCFFFFFF))
+                Spacer(modifier = Modifier.height(12.dp))
+
+                GlassmorphicSurface(
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        if (state.imageUri != null) {
+                            AsyncImage(
+                                model = state.imageUri,
+                                contentDescription = "Selected image",
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(240.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .border(1.dp, Color(0x4DFFFFFF), RoundedCornerShape(16.dp))
+                            )
+                        } else {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(240.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(Color(0x1AFFFFFF))
+                                    .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(16.dp)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Icon(Icons.Default.Image, contentDescription = null, tint = Color.White, modifier = Modifier.size(48.dp))
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(text = "Choose a photo", color = Color.White)
+                                }
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Button(
+                                onClick = {
+                                    if (!permissionsState.allPermissionsGranted) {
+                                        permissionsState.launchMultiplePermissionRequest()
+                                    } else {
+                                        cameraUri = createImageUri(context)
+                                        cameraLauncher.launch(cameraUri!!)
+                                    }
+                                },
+                                modifier = Modifier.weight(1f).height(48.dp),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(Icons.Default.CameraAlt, contentDescription = null, modifier = Modifier.size(20.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Camera", fontSize = 14.sp)
+                            }
+                            Button(
+                                onClick = {
+                                    if (!permissionsState.allPermissionsGranted) {
+                                        permissionsState.launchMultiplePermissionRequest()
+                                    } else {
+                                        galleryLauncher.launch("image/*")
+                                    }
+                                },
+                                modifier = Modifier.weight(1f).height(48.dp),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(Icons.Default.Image, contentDescription = null, modifier = Modifier.size(20.dp))
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text("Gallery", fontSize = 14.sp)
+                            }
+                        }
+                        
+                        OutlinedTextField(
+                            value = state.description,
+                            onValueChange = reportViewModel::updateDescription,
+                            label = { Text("Description", color = Color(0xDDFFFFFF)) },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = Color.White,
+                                unfocusedTextColor = Color.White,
+                                focusedBorderColor = Color(0xFF9FF8BC),
+                                unfocusedBorderColor = Color(0x4DFFFFFF),
+                                cursorColor = Color(0xFF9FF8BC)
+                            ),
+                            shape = RoundedCornerShape(12.dp)
                         )
-                    } else {
+                        OutlinedTextField(
+                            value = state.wasteType,
+                            onValueChange = reportViewModel::updateWasteType,
+                            label = { Text("Waste Type (e.g. Plastic, Organic)", color = Color(0xDDFFFFFF)) },
+                            modifier = Modifier.fillMaxWidth(),
+                            colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                                focusedTextColor = Color.White,
+                                unfocusedTextColor = Color.White,
+                                focusedBorderColor = Color(0xFF9FF8BC),
+                                unfocusedBorderColor = Color(0x4DFFFFFF),
+                                cursorColor = Color(0xFF9FF8BC)
+                            ),
+                            shape = RoundedCornerShape(12.dp)
+                        )
+                        
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(240.dp)
-                                .clip(RoundedCornerShape(20.dp))
-                                .background(Color(0xFFE8F1E8)),
-                            contentAlignment = Alignment.Center
+                                .background(Color(0x1AFFFFFF), RoundedCornerShape(12.dp))
+                                .padding(12.dp)
                         ) {
-                            Icon(Icons.Default.Image, contentDescription = null, tint = Color(0xFF6F9B73), modifier = Modifier.size(48.dp))
-                            Text(text = "Choose a photo", color = Color(0xFF6F9B73), modifier = Modifier.padding(top = 80.dp))
-                        }
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Button(onClick = {
-                            if (!permissionsState.allPermissionsGranted) {
-                                permissionsState.launchMultiplePermissionRequest()
-                            } else {
-                                cameraUri = createImageUri(context)
-                                cameraLauncher.launch(cameraUri!!)
+                            Row(
+                                horizontalArrangement = Arrangement.SpaceBetween, 
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Default.LocationOn, contentDescription = null, tint = Color(0xFF9FF8BC))
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Column {
+                                        Text(text = "Lat: ${state.latitude ?: "Unknown"}", style = MaterialTheme.typography.bodySmall, color = Color.White)
+                                        Text(text = "Lng: ${state.longitude ?: "Unknown"}", style = MaterialTheme.typography.bodySmall, color = Color.White)
+                                    }
+                                }
+                                TextButton(onClick = { reportViewModel.captureCurrentLocation(context) }) {
+                                    Text("Get Location", color = Color(0xFF9FF8BC), fontWeight = FontWeight.SemiBold)
+                                }
                             }
-                        }) {
-                            Icon(Icons.Default.CameraAlt, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Capture Image")
                         }
-                        Button(onClick = {
-                            if (!permissionsState.allPermissionsGranted) {
-                                permissionsState.launchMultiplePermissionRequest()
-                            } else {
-                                galleryLauncher.launch("image/*")
-                            }
-                        }) {
-                            Icon(Icons.Default.Image, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Choose From Gallery")
+                        
+                        Spacer(modifier = Modifier.height(12.dp))
+                        
+                        Button(
+                            onClick = { reportViewModel.submitReport(context) }, 
+                            modifier = Modifier.fillMaxWidth().height(56.dp),
+                            shape = RoundedCornerShape(16.dp)
+                        ) {
+                            Text("Submit Report", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         }
-                    }
-                    OutlinedTextField(
-                        value = state.description,
-                        onValueChange = reportViewModel::updateDescription,
-                        label = { Text("Description") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = state.wasteType,
-                        onValueChange = reportViewModel::updateWasteType,
-                        label = { Text("Waste Type") },
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-                        TextButton(onClick = { reportViewModel.captureCurrentLocation(context) }) {
-                            Icon(Icons.Default.LocationOn, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Capture Location")
+                        
+                        when (uiState) {
+                            is ReportUiState.Loading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally), color = Color(0xFF9FF8BC))
+                            is ReportUiState.Error -> Text((uiState as ReportUiState.Error).message, color = Color(0xFFFFB4AB))
+                            is ReportUiState.Success -> Text((uiState as ReportUiState.Success).message, color = Color(0xFF9FF8BC), fontWeight = FontWeight.Bold)
+                            else -> Unit
                         }
-                        Text(text = "Lat: ${state.latitude ?: 0.0}", style = MaterialTheme.typography.bodySmall)
-                        Text(text = "Lng: ${state.longitude ?: 0.0}", style = MaterialTheme.typography.bodySmall)
-                    }
-                    Button(onClick = { reportViewModel.submitReport(context) }, modifier = Modifier.fillMaxWidth()) {
-                        Text("Submit Report")
-                    }
-                    when (uiState) {
-                        is ReportUiState.Loading -> CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally))
-                        is ReportUiState.Error -> Text((uiState as ReportUiState.Error).message, color = Color(0xFFE53935))
-                        is ReportUiState.Success -> Text((uiState as ReportUiState.Success).message, color = Color(0xFF2E7D32))
-                        else -> Unit
                     }
                 }
+                Spacer(modifier = Modifier.height(40.dp))
             }
         }
     }
-}
