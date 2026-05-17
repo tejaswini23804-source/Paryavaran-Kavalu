@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.Paryavarankavalu" parent="Theme.MaterialComponents.Light.NoActionBar" />
+</resources>
